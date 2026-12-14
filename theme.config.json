@@ -1,0 +1,54 @@
+{
+  "preset": "kazama-iroha",
+  "wallpaper": {
+    "enabled": true,
+    "image": "wallpaper_z7364961905209_e253020f7d27119789f1926b7.jpg",
+    "position": "center center",
+    "size": "cover",
+    "blur": 0,
+    "opacity": 1,
+    "darkOverlay": 0.8,
+    "lightOverlay": 0.9,
+    "overlayColor": "#0b0f17"
+  },
+  "surfaces": {
+    "panelOpacity": 0.78,
+    "sidebarOpacity": 0.62,
+    "bubbleOpacity": 0.97,
+    "agentCardOpacity": 0.62,
+    "panelBlur": 5,
+    "panelRadius": 17
+  },
+  "userAvatar": {
+    "enabled": false,
+    "image": "",
+    "size": 22,
+    "offset": 6,
+    "radius": 24,
+    "borderWidth": 2,
+    "borderColor": "#7AA89F",
+    "style": "peek",
+    "shadow": false
+  },
+  "agentAvatar": {
+    "enabled": true,
+    "mode": "image",
+    "image": "agent_avatar_pokobe_minimal.png",
+    "size": 52,
+    "offset": 0,
+    "radius": 0,
+    "borderWidth": 0,
+    "borderColor": "#E6C384",
+    "style": "topper",
+    "shadow": false
+  },
+  "colors": {
+    "primary": "",
+    "accent": "",
+    "userBubbleStart": "",
+    "userBubbleEnd": "",
+    "surfaceBase": "",
+    "sidebarBase": ""
+  },
+  "customCss": ""
+}

@@ -1,0 +1,1694 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Antigravity Theme Studio</title>
+<style>
+  :root {
+    --bg: #0d1118;
+    --panel: #141a24;
+    --card: #1a2230;
+    --line: rgba(255, 255, 255, 0.10);
+    --fg: #ecf0f8;
+    --dim: #9aa7bd;
+    --pri: #e8c684;
+    --acc: #72b3a6;
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --err: #fb7185;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 500 13px/1.45 "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 18px;
+    background: rgba(17, 22, 31, 0.92);
+    border-bottom: 1px solid var(--line);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    backdrop-filter: blur(10px);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo-badge {
+    width: 34px; height: 34px; border-radius: 10px;
+    display: grid; place-items: center;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--pri) 26%, transparent), color-mix(in srgb, var(--acc) 26%, transparent));
+    border: 1px solid color-mix(in srgb, var(--pri) 42%, transparent);
+    font-weight: 800; color: var(--pri); font-size: 16px;
+  }
+  .brand h1 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+  .brand p { margin: 0; font-size: 11.5px; color: var(--dim); }
+  .hdr-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+    background: var(--card); border: 1px solid var(--line); color: var(--dim);
+  }
+  .status-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
+  .status-pill.ok { color: var(--ok); border-color: rgba(52, 211, 153, 0.35); background: rgba(52, 211, 153, 0.10); }
+  .status-pill.ok .dot { background: var(--ok); box-shadow: 0 0 8px rgba(52, 211, 153, 0.6); }
+
+  button {
+    font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+    border-radius: 9px; padding: 7px 13px; border: 1px solid var(--line);
+    background: var(--card); color: var(--fg);
+    transition: transform .08s ease, background .15s ease, border-color .15s ease;
+  }
+  button:hover { background: #222d3f; border-color: rgba(255,255,255,0.22); }
+  button:active { transform: scale(0.98); }
+  button.primary {
+    background: linear-gradient(135deg, var(--pri), var(--acc));
+    color: #0e121a; border: none; font-weight: 700;
+  }
+  button.primary:hover { filter: brightness(1.06); }
+  button.danger { color: var(--err); border-color: rgba(251,113,133,0.3); }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: 450px minmax(360px, 1fr);
+    gap: 16px;
+    padding: 16px 18px 24px;
+    flex: 1;
+    max-width: 1480px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  @media (max-width: 980px) {
+    .workspace { grid-template-columns: 1fr; }
+  }
+
+  .controls-col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    background: var(--panel);
+    padding: 5px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+  }
+  .tab-btn {
+    background: transparent; border: none; color: var(--dim);
+    padding: 8px 4px; border-radius: 8px; font-weight: 600; font-size: 11.5px;
+    white-space: nowrap;
+  }
+  .tab-btn.active {
+    background: var(--card); color: var(--fg);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+  }
+  .tab-pane { display: none; flex-direction: column; gap: 12px; }
+  .tab-pane.active { display: flex; }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    padding: 13px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  details.card > summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  details.card > summary::-webkit-details-marker { display: none; }
+  details.card > summary .chev {
+    color: var(--dim);
+    font-size: 11px;
+    transition: transform .15s ease;
+  }
+  details.card[open] > summary .chev { transform: rotate(180deg); }
+  details.card > .details-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 6px;
+    border-top: 1px solid var(--line);
+  }
+
+  .card-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .card-title { font-size: 13px; font-weight: 700; color: var(--fg); }
+  .card-sub { font-size: 11px; color: var(--dim); }
+
+  .dropzone {
+    border: 1.5px dashed rgba(255,255,255,0.22);
+    border-radius: 11px;
+    padding: 11px 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    background: rgba(255,255,255,0.02);
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .dropzone:hover, .dropzone.dragover {
+    border-color: var(--pri);
+    background: rgba(230, 195, 132, 0.06);
+  }
+  .thumb {
+    width: 54px; height: 54px; border-radius: 9px; flex: none;
+    background: #0d121a center/contain no-repeat;
+    border: 1px solid var(--line);
+    display: grid; place-items: center; color: var(--dim); font-size: 18px;
+  }
+  .dz-info { min-width: 0; flex: 1; }
+  .dz-info b { display: block; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dz-info span { font-size: 11px; color: var(--dim); }
+
+  .row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .row label { font-size: 12px; color: var(--dim); flex: 1; }
+  .row .val { font-size: 11.5px; font-variant-numeric: tabular-nums; color: var(--pri); min-width: 46px; text-align: right; font-weight: 600; }
+  input[type="range"] { flex: 1.3; accent-color: var(--pri); cursor: pointer; }
+  select, input[type="text"], textarea {
+    background: var(--card); color: var(--fg); border: 1px solid var(--line);
+    border-radius: 8px; padding: 6px 9px; font: inherit; font-size: 12px;
+  }
+  input[type="color"] {
+    width: 34px; height: 26px; border: 1px solid var(--line); border-radius: 6px;
+    background: transparent; padding: 1px; cursor: pointer;
+  }
+  .toggle {
+    position: relative; width: 38px; height: 21px; display: inline-block; flex: none;
+  }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; inset: 0; border-radius: 999px; cursor: pointer;
+    background: #2b3446; transition: background .15s ease;
+  }
+  .slider::before {
+    content: ""; position: absolute; width: 15px; height: 15px; left: 3px; top: 3px;
+    border-radius: 50%; background: #fff; transition: transform .15s ease;
+  }
+  .toggle input:checked + .slider { background: var(--acc); }
+  .toggle input:checked + .slider::before { transform: translateX(17px); }
+
+  /* 1-click character combo cards */
+  .bundles-grid {
+    display: grid; grid-template-columns: 1fr; gap: 8px;
+  }
+  .bundle-card {
+    display: flex; align-items: center; gap: 11px; text-align: left;
+    padding: 10px 11px; border-radius: 11px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.03), rgba(255,255,255,0.015));
+    border: 1px solid var(--line);
+  }
+  .bundle-card.active {
+    border-color: var(--pri);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--pri) 14%, var(--card)), color-mix(in srgb, var(--acc) 10%, var(--card)));
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--pri) 36%, transparent);
+  }
+  .bundle-thumb {
+    width: 64px; height: 48px; border-radius: 9px; flex: none;
+    background-color: #0e1522;
+    background-position: center bottom;
+    background-size: contain;
+    background-repeat: no-repeat;
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+  .bundle-meta { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+  .bundle-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .bundle-top b { font-size: 12.5px; color: var(--fg); }
+  .bundle-sub { font-size: 11px; color: var(--dim); }
+
+  /* built-in mascot / agent avatar selector grid */
+  .mascot-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+  }
+  .mascot-card {
+    text-align: left; padding: 8px 9px; border-radius: 10px;
+    background: var(--card); border: 1px solid var(--line);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .mascot-card.active {
+    border-color: var(--pri);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--pri) 42%, transparent);
+  }
+  .mascot-stage {
+    height: 58px; border-radius: 8px;
+    background: radial-gradient(circle at 50% 80%, rgba(255,255,255,0.06), rgba(10,14,22,0.92));
+    border: 1px solid rgba(255,255,255,0.08);
+    display: flex; align-items: center; justify-content: center;
+    padding: 5px 8px 0; overflow: hidden;
+  }
+  .mascot-stage.is-topper { align-items: flex-end; }
+  .mascot-stage img {
+    max-width: 100%; max-height: 50px; object-fit: contain; display: block;
+  }
+  .mascot-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 4px;
+  }
+  .mascot-head b { font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .badge {
+    font-size: 9.5px; font-weight: 700; padding: 1px 6px; border-radius: 999px;
+    background: rgba(255,255,255,0.08); color: var(--pri); flex: none;
+  }
+  .mascot-sub { font-size: 10.5px; color: var(--dim); line-height: 1.25; }
+
+  /* saved wallpapers quick-picker */
+  .wp-gallery {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px;
+  }
+  .wp-chip {
+    padding: 0; border-radius: 9px; overflow: hidden; position: relative;
+    height: 56px; border: 1px solid var(--line); background: #0c1119;
+  }
+  .wp-chip.active {
+    border-color: var(--pri);
+    box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--pri) 55%, transparent);
+  }
+  .wp-chip img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .wp-chip span {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    padding: 2px 5px; font-size: 9.5px; font-weight: 600;
+    background: linear-gradient(180deg, transparent, rgba(8,12,18,0.88));
+    color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left;
+  }
+
+  .presets-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+  }
+  .preset-card {
+    text-align: left; padding: 9px 10px; border-radius: 10px;
+    background: var(--card); border: 1px solid var(--line);
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .preset-card.active {
+    border-color: var(--pri);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--pri) 42%, transparent);
+  }
+  .preset-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .swatches { display: flex; gap: 4px; }
+  .swatches i { width: 13px; height: 13px; border-radius: 4px; display: inline-block; border: 1px solid rgba(255,255,255,0.16); }
+
+  /* sticky live preview */
+  .preview-col {
+    position: sticky;
+    top: 74px;
+    height: calc(100vh - 94px);
+    min-height: 520px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .preview-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .seg {
+    display: inline-flex; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 9px; padding: 3px; gap: 3px;
+  }
+  .seg button { border: none; background: transparent; padding: 4px 10px; border-radius: 6px; font-size: 11.5px; color: var(--dim); }
+  .seg button.active { background: var(--card); color: var(--fg); }
+
+  .pv-stage {
+    position: relative;
+    flex: 1;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    overflow: hidden;
+    background: #131720;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    display: grid;
+    grid-template-columns: 185px 1fr;
+  }
+  .pv-wp {
+    position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background-repeat: no-repeat;
+  }
+  .pv-scrim {
+    position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  }
+  .pv-sidebar {
+    position: relative; z-index: 1;
+    padding: 14px 10px;
+    display: flex; flex-direction: column; gap: 8px;
+    border-right: 1px solid rgba(255,255,255,0.12);
+  }
+  .pv-sb-title { font-size: 11px; font-weight: 700; opacity: 0.7; padding: 0 6px; }
+  .pv-sb-item {
+    padding: 7px 9px; border-radius: 8px; font-size: 12px; opacity: 0.85;
+  }
+  .pv-sb-item.active {
+    background: rgba(255,255,255,0.09); font-weight: 600; opacity: 1;
+  }
+  .pv-main-wrap {
+    position: relative; z-index: 1; padding: 8px; display: flex; min-width: 0;
+  }
+  .pv-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 16px 20px 14px;
+    overflow: hidden;
+  }
+  .pv-chat {
+    display: flex; flex-direction: column; gap: 18px; margin-top: 8px;
+  }
+  .pv-user-row {
+    display: flex; justify-content: flex-end;
+  }
+  .pv-user-frame {
+    position: relative; max-width: 78%; margin-top: 14px; margin-right: 10px;
+  }
+  .pv-user-bubble {
+    position: relative; z-index: 1; padding: 10px 14px; font-size: 12.5px; line-height: 1.45;
+  }
+  .pv-avatar {
+    position: absolute; z-index: 0; background-size: cover; background-position: center; background-repeat: no-repeat;
+    pointer-events: none;
+  }
+  .pv-agent-wrap {
+    position: relative; margin-top: 14px; max-width: 90%;
+  }
+  .pv-agent-card {
+    position: relative; z-index: 1; padding: 12px 15px; font-size: 12.5px; line-height: 1.5;
+  }
+  .pv-composer {
+    padding: 10px 13px; font-size: 12px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .pv-send {
+    padding: 4px 10px; border-radius: 7px; font-weight: 700; font-size: 11px;
+  }
+
+  .toast {
+    position: fixed; right: 18px; bottom: 18px; z-index: 50;
+    background: #182230; color: var(--fg); border: 1px solid rgba(122,168,159,0.45);
+    padding: 10px 14px; border-radius: 10px; font-size: 12px; font-weight: 600;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+    opacity: 0; transform: translateY(8px); pointer-events: none;
+    transition: opacity .18s ease, transform .18s ease;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .hint-box {
+    font-size: 11.5px; color: var(--dim); background: rgba(251, 191, 36, 0.08);
+    border: 1px solid rgba(251, 191, 36, 0.25); border-radius: 9px; padding: 8px 10px;
+  }
+  textarea { width: 100%; min-height: 110px; font-family: Consolas, monospace; font-size: 11.5px; resize: vertical; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo-badge">✦</div>
+    <div>
+      <h1>Antigravity Theme Studio</h1>
+      <p>Đổi màu Preset nhân vật, Mascot chat &amp; hình nền (Hot-Reload)</p>
+    </div>
+  </div>
+  <div class="hdr-actions">
+    <span id="loaderStatus" class="status-pill"><span class="dot"></span>Đang kiểm tra...</span>
+    <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--dim);cursor:pointer;">
+      <input type="checkbox" id="autoApply" checked> Tự động áp dụng
+    </label>
+    <button id="btnResetParams" type="button" title="Đặt lại toàn bộ thanh trượt và màu về mặc định, giữ nguyên ảnh nền và mascot">Reset thông số</button>
+    <button id="btnApply" class="primary">Áp dụng vào Antigravity</button>
+  </div>
+</header>
+
+<div class="workspace">
+  <div class="controls-col">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="style">Theme &amp; Màu</button>
+      <button class="tab-btn" data-tab="av">Avatar AI</button>
+      <button class="tab-btn" data-tab="wp">Hình nền &amp; Kính</button>
+      <button class="tab-btn" data-tab="adv">Nâng cao</button>
+    </div>
+
+    <div id="loaderBanner" class="hint-box" style="display:none;">
+      <b>Chưa cài Loader vào Antigravity:</b> File <code>theme.css</code> vẫn đc xuất ra sẵn, nhưng để Antigravity nhận theme hãy đóng Antigravity rồi chạy <b>Install-Loader.bat</b> trong thư mục tool.
+    </div>
+
+    <!-- tab 1: character theme combos & palette presets -->
+    <div class="tab-pane active" id="tab-style">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Combo Nhân vật (1-Click)</div>
+            <div class="card-sub">Đổi đồng bộ bảng màu + mascot + hình nền nhân vật chỉ trong 1 cú click</div>
+          </div>
+        </div>
+        <div class="bundles-grid" id="bundlesGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Bảng màu Preset có sẵn</div>
+            <div class="card-sub">Bao gồm Kazama Iroha, Shirakami Fubuki &amp; các palette tối ưu sẵn</div>
+          </div>
+        </div>
+        <div class="presets-grid" id="presetsGrid"></div>
+      </div>
+
+      <details class="card">
+        <summary>
+          <div>
+            <div class="card-title">Tinh chỉnh màu nhanh (Tùy chọn)</div>
+            <div class="card-sub">Ghi đè từng màu lên trên Preset đang chọn</div>
+          </div>
+          <span class="chev">▼</span>
+        </summary>
+        <div class="details-body">
+          <div class="row">
+            <label>Màu nhấn chính (Primary)</label>
+            <input type="color" id="colPrimary">
+          </div>
+          <div class="row">
+            <label>Màu phụ (Accent)</label>
+            <input type="color" id="colAccent">
+          </div>
+          <div class="row">
+            <label>Màu nền bong bóng User (Đầu / Cuối)</label>
+            <input type="color" id="colBubbleStart">
+            <input type="color" id="colBubbleEnd">
+          </div>
+          <div class="row">
+            <label>Màu nền khung chính / Sidebar</label>
+            <input type="color" id="colSurface">
+            <input type="color" id="colSidebar">
+          </div>
+          <div style="display:flex;justify-content:flex-end;">
+            <button type="button" id="btnClearColors" style="padding:5px 10px;font-size:11px;">Khôi phục màu theo Preset</button>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <!-- tab 2: agent mascot & avatar gallery + user avatar -->
+    <div class="tab-pane" id="tab-av">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Mascot / Avatar cho Agent (AI)</div>
+            <div class="card-sub">Chọn nhanh Pokobe, Sukonbu hoặc tải ảnh riêng lên</div>
+          </div>
+          <label class="toggle"><input type="checkbox" id="aAvEnabled"><span class="slider"></span></label>
+        </div>
+
+        <div class="mascot-grid" id="mascotGrid"></div>
+
+        <div class="dropzone" id="dzAgentAv">
+          <div class="thumb" id="thumbAgentAv">✦</div>
+          <div class="dz-info">
+            <b id="nameAgentAv">Đang dùng Ngôi sao SVG</b>
+            <span>Bấm hoặc kéo thả ảnh khác để tải thêm avatar AI</span>
+          </div>
+          <button type="button" class="danger" id="clearAgentAv" style="padding:5px 9px;">Dùng sao</button>
+          <input type="file" id="fileAgentAv" accept="image/*" hidden>
+        </div>
+
+        <div class="row">
+          <label>Nguồn avatar AI</label>
+          <select id="aAvMode">
+            <option value="image">Ảnh / Mascot tùy chỉnh</option>
+            <option value="svg_star">Ngôi sao vector theo Preset</option>
+          </select>
+        </div>
+        <div class="row">
+          <label>Kiểu gắn avatar</label>
+          <select id="aAvStyle">
+            <option value="topper">Gắn liền trên viền khung chat (Topper)</option>
+            <option value="clean">Thẳng gọn — Sắc nét nhất (Clean)</option>
+            <option value="peek">Sticker nghiêng góc (Peek)</option>
+          </select>
+        </div>
+        <div class="row">
+          <label>Kích thước (Chiều cao)</label>
+          <input type="range" id="aAvSize" min="22" max="80" step="1">
+          <span class="val" id="valAAvSize">52px</span>
+        </div>
+        <div class="row">
+          <label>Khoảng cách khỏi khung</label>
+          <input type="range" id="aAvOffset" min="-12" max="20" step="1">
+          <span class="val" id="valAAvOffset">0px</span>
+        </div>
+        <div class="row" id="aAvRowRadius">
+          <label>Bo tròn (50% = Hình tròn)</label>
+          <input type="range" id="aAvRadius" min="0" max="50" step="1">
+          <span class="val" id="valAAvRadius">0%</span>
+        </div>
+        <div class="row" id="aAvRowBorder">
+          <label>Độ dày viền &amp; màu</label>
+          <input type="range" id="aAvBorder" min="0" max="5" step="1">
+          <input type="color" id="aAvBorderColor">
+          <span class="val" id="valAAvBorder" style="min-width:34px;">0px</span>
+        </div>
+        <div class="row" id="aAvRowShadow">
+          <label>Đổ bóng (Drop Shadow)</label>
+          <label class="toggle"><input type="checkbox" id="aAvShadow"><span class="slider"></span></label>
+        </div>
+      </div>
+
+      <details class="card" id="userAvDetails">
+        <summary>
+          <div>
+            <div class="card-title">Avatar Người dùng (User)</div>
+            <div class="card-sub">Tùy chọn hiển thị ở góc trên phải tin nhắn bạn gửi</div>
+          </div>
+          <span class="chev">▼</span>
+        </summary>
+        <div class="details-body">
+          <div class="row">
+            <label>Bật avatar User</label>
+            <label class="toggle"><input type="checkbox" id="uAvEnabled"><span class="slider"></span></label>
+          </div>
+          <div class="dropzone" id="dzUserAv">
+            <div class="thumb" id="thumbUserAv">👤</div>
+            <div class="dz-info">
+              <b id="nameUserAv">Chưa chọn avatar User</b>
+              <span>Chọn ảnh vuông để hiển thị đẹp nhất</span>
+            </div>
+            <button type="button" class="danger" id="clearUserAv" style="padding:5px 9px;">Xóa</button>
+            <input type="file" id="fileUserAv" accept="image/*" hidden>
+          </div>
+          <div class="row">
+            <label>Kích thước</label>
+            <input type="range" id="uAvSize" min="22" max="64" step="1">
+            <span class="val" id="valUAvSize">36px</span>
+          </div>
+          <div class="row">
+            <label>Khoảng cách khỏi khung</label>
+            <input type="range" id="uAvOffset" min="-12" max="20" step="1">
+            <span class="val" id="valUAvOffset">6px</span>
+          </div>
+          <div class="row">
+            <label>Bo tròn (50% = Hình tròn)</label>
+            <input type="range" id="uAvRadius" min="0" max="50" step="1">
+            <span class="val" id="valUAvRadius">24%</span>
+          </div>
+          <div class="row">
+            <label>Độ dày viền &amp; màu</label>
+            <input type="range" id="uAvBorder" min="0" max="5" step="1">
+            <input type="color" id="uAvBorderColor">
+            <span class="val" id="valUAvBorder" style="min-width:34px;">2px</span>
+          </div>
+          <div class="row">
+            <label>Kiểu gắn avatar</label>
+            <select id="uAvStyle">
+              <option value="clean">Thẳng gọn — Sắc nét nhất (Clean)</option>
+              <option value="peek">Sticker nghiêng góc (Peek)</option>
+            </select>
+          </div>
+          <div class="row">
+            <label>Đổ bóng (Drop Shadow)</label>
+            <label class="toggle"><input type="checkbox" id="uAvShadow"><span class="slider"></span></label>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <!-- tab 3: wallpaper & glass surfaces -->
+    <div class="tab-pane" id="tab-wp">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Ảnh nền (Wallpaper)</div>
+            <div class="card-sub">Hỗ trợ PNG, JPG, WEBP, GIF động, SVG (tối đa 15 MB)</div>
+          </div>
+          <label class="toggle"><input type="checkbox" id="wpEnabled"><span class="slider"></span></label>
+        </div>
+
+        <div class="dropzone" id="dzWallpaper">
+          <div class="thumb" id="thumbWallpaper">🖼️</div>
+          <div class="dz-info">
+            <b id="nameWallpaper">Chưa chọn ảnh nền</b>
+            <span>Bấm để chọn hoặc kéo thả ảnh vào đây</span>
+          </div>
+          <button type="button" class="danger" id="clearWallpaper" style="padding:5px 9px;">Xóa</button>
+          <input type="file" id="fileWallpaper" accept="image/*" hidden>
+        </div>
+
+        <div id="wpGalleryCard" style="display:none;flex-direction:column;gap:6px;">
+          <span style="font-size:11px;color:var(--dim);">Ảnh nền đã lưu trong studio (bấm để đổi nhanh):</span>
+          <div class="wp-gallery" id="wpGallery"></div>
+        </div>
+
+        <div class="row" style="font-size:11.5px;">
+          <label for="optWebp" style="cursor:pointer;">Tự động tối ưu ảnh sang WebP (giữ nét, nhẹ hơn 5–20x)</label>
+          <label class="toggle"><input type="checkbox" id="optWebp" checked><span class="slider"></span></label>
+        </div>
+
+        <div class="row">
+          <label>Vị trí ảnh</label>
+          <select id="wpPosition">
+            <option value="center center">Giữa (Center)</option>
+            <option value="right top">Góc trên phải (Right Top)</option>
+            <option value="left top">Góc trên trái (Left Top)</option>
+            <option value="center top">Trên giữa (Center Top)</option>
+            <option value="center bottom">Dưới giữa (Center Bottom)</option>
+            <option value="right bottom">Góc dưới phải</option>
+          </select>
+        </div>
+        <div class="row">
+          <label>Kiểu co giãn</label>
+          <select id="wpSize">
+            <option value="cover">Phủ kín (Cover)</option>
+            <option value="contain">Vừa khung (Contain)</option>
+            <option value="100% 100%">Kéo giãn đầy (Stretch)</option>
+          </select>
+        </div>
+        <div class="row">
+          <label>Độ mờ ảnh nền (Blur)</label>
+          <input type="range" id="wpBlur" min="0" max="24" step="1">
+          <span class="val" id="valWpBlur">0px</span>
+        </div>
+        <div class="row">
+          <label>Độ rõ ảnh nền (Opacity)</label>
+          <input type="range" id="wpOpacity" min="0.1" max="1" step="0.05">
+          <span class="val" id="valWpOpacity">100%</span>
+        </div>
+        <div class="row">
+          <label>Lớp phủ tối (Dark Mode)</label>
+          <input type="range" id="wpDarkOverlay" min="0" max="0.9" step="0.02">
+          <span class="val" id="valWpDarkOverlay">42%</span>
+        </div>
+        <div class="row">
+          <label>Lớp phủ sáng (Light Mode)</label>
+          <input type="range" id="wpLightOverlay" min="0" max="0.9" step="0.02">
+          <span class="val" id="valWpLightOverlay">58%</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Độ trong suốt &amp; Bo góc khung UI</div>
+        </div>
+        <div class="row">
+          <label>Độ đục khung chat chính</label>
+          <input type="range" id="surfPanelOpacity" min="0.08" max="0.95" step="0.02">
+          <span class="val" id="valPanelOp">54%</span>
+        </div>
+        <div class="row">
+          <label>Độ đục Sidebar trái</label>
+          <input type="range" id="surfSidebarOpacity" min="0.08" max="0.95" step="0.02">
+          <span class="val" id="valSideOp">62%</span>
+        </div>
+        <div class="row">
+          <label>Độ đục bong bóng User</label>
+          <input type="range" id="surfBubbleOpacity" min="0.15" max="0.98" step="0.02">
+          <span class="val" id="valBubbleOp">66%</span>
+        </div>
+        <div class="row">
+          <label>Độ đục khung chat Agent</label>
+          <input type="range" id="surfAgentCardOpacity" min="0.15" max="0.96" step="0.02">
+          <span class="val" id="valAgentCardOp">62%</span>
+        </div>
+        <div class="row">
+          <label>Độ mờ kính khung chat (Glass Blur)</label>
+          <input type="range" id="surfPanelBlur" min="0" max="24" step="1">
+          <span class="val" id="valPanelBlur">10px</span>
+        </div>
+        <div class="row">
+          <label>Bo góc khung (Radius)</label>
+          <input type="range" id="surfRadius" min="0" max="24" step="1">
+          <span class="val" id="valRadius">14px</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- tab 4: custom css & import/export -->
+    <div class="tab-pane" id="tab-adv">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Custom CSS &amp; Sao lưu gói theme</div>
+        </div>
+        <textarea id="customCss" placeholder="/* viet them css tuy chinh tai day (neu can) */"></textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="btnExport">Export .json</button>
+          <button type="button" id="btnImport">Import .json</button>
+          <input type="file" id="fileImport" accept=".json,application/json" hidden>
+          <button type="button" class="danger" id="btnReset" style="margin-left:auto;">Reset toàn bộ (xóa ảnh)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- right sticky live preview -->
+  <div class="preview-col">
+    <div class="preview-bar">
+      <b style="font-size:13px;">Xem trước giao diện Antigravity</b>
+      <div class="seg">
+        <button type="button" id="pvDarkBtn" class="active">Dark Mode</button>
+        <button type="button" id="pvLightBtn">Light Mode</button>
+      </div>
+    </div>
+
+    <div class="pv-stage" id="pvStage">
+      <div class="pv-wp" id="pvWp"></div>
+      <div class="pv-scrim" id="pvScrim"></div>
+
+      <aside class="pv-sidebar" id="pvSidebar">
+        <div class="pv-sb-title">CONVERSATIONS</div>
+        <div class="pv-sb-item active">✦ Thiết kế Theme Studio</div>
+        <div class="pv-sb-item">Kiểm tra repo analytics</div>
+        <div class="pv-sb-item">Tối ưu giao diện chat</div>
+      </aside>
+
+      <div class="pv-main-wrap">
+        <div class="pv-main" id="pvMain">
+          <div class="pv-chat">
+            <div class="pv-user-row">
+              <div class="pv-user-frame" id="pvUserFrame">
+                <div class="pv-avatar" id="pvUserAv"></div>
+                <div class="pv-user-bubble" id="pvUserBubble">
+                  Đổi màu Kazama Iroha / Shirakami Fubuki với mascot Pokobe &amp; Sukonbu cho t đi!
+                </div>
+              </div>
+            </div>
+
+            <div class="pv-agent-wrap" id="pvAgentWrap">
+              <div class="pv-avatar" id="pvAgentAv"></div>
+              <div class="pv-agent-card" id="pvAgentCard">
+                Đã cập nhật theme &amp; mascot riêng cho bạn. Mọi thay đổi đc <b>hot-reload</b> trực tiếp vào Antigravity mà ko cần khởi động lại.
+              </div>
+            </div>
+          </div>
+
+          <div class="pv-composer" id="pvComposer">
+            <span style="opacity:0.65;">Nhập tin nhắn cho Antigravity...</span>
+            <span class="pv-send" id="pvSend">Gửi ↵</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  let state = { config: null, presets: [], avatarCatalog: [], characterBundles: [], assetAspects: {}, status: {}, assets: [] };
+  let pvMode = 'dark';
+  let saveTimer = null;
+  const aspectCache = {};
+
+  // fallback catalog/bundles if older server instance has not restarted yet
+  const FALLBACK_MASCOTS = [
+    { id: 'pokobe-minimal', name: 'Pokobe Minimal', subtitle: 'Mặt chill phính má, mảng màu phẳng', mode: 'image', image: 'agent_avatar_pokobe_minimal.png', style: 'topper', size: 52, offset: 0, radius: 0, borderWidth: 0, shadow: false, badge: 'Topper', aspectRatio: 1.8333 },
+    { id: 'sukonbu-minimal', name: 'Sukonbu Minimal', subtitle: 'Cáo trắng FBK chỏm đầu tròn, tai lớn', mode: 'image', image: 'agent_avatar_sukonbu_minimal.png', style: 'topper', size: 62, offset: 0, radius: 0, borderWidth: 0, shadow: false, badge: 'Topper', aspectRatio: 1.3125 },
+    { id: 'svg-star', name: 'Ngôi sao SVG', subtitle: 'Vector tự đổi màu theo Preset', mode: 'svg_star', image: '', style: 'clean', size: 36, offset: 6, radius: 24, borderWidth: 0, shadow: true, badge: 'Vector', aspectRatio: 1.0 },
+  ];
+
+  const FALLBACK_BUNDLES = [
+    { id: 'iroha-combo', name: 'Kazama Iroha', subtitle: 'Vàng cát • Xanh Haori + Pokobe + Ảnh nền Iroha', preset: 'kazama-iroha', avatarId: 'pokobe-minimal', wallpaper: 'wallpaper_z7364961905209_e253020f7d27119789f1926b7.jpg', swatches: ['#121720', '#E8C684', '#72B3A6', '#1B364A'] },
+    { id: 'fubuki-combo', name: 'Shirakami Fubuki', subtitle: 'Trắng tuyết • Xanh băng + Sukonbu + Ảnh nền FBK', preset: 'shirakami-fubuki', avatarId: 'sukonbu-minimal', wallpaper: 'wallpaper_G94ys18akAAm-Jg.webp', swatches: ['#0D1522', '#63E2FF', '#FFD452', '#163F5E'] },
+  ];
+
+  function showToast(msg, isErr = false) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.style.borderColor = isErr ? 'rgba(251,113,133,0.6)' : 'rgba(122,168,159,0.5)';
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function hexToRgb(hex, fallback = '17, 22, 31') {
+    const m = /^#?([0-9a-f]{6}|[0-9a-f]{3})$/i.exec(String(hex || '').trim());
+    if (!m) return fallback;
+    let h = m[1];
+    if (h.length === 3) h = h.split('').map(c => c + c).join('');
+    return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)].join(', ');
+  }
+
+  function starSvgUri(stops, raw = false) {
+    const b = (stops && stops.bgStops) || ['#FAF7E6','#F6ECC9','#EBE3CC'];
+    const i = (stops && stops.iconStops) || ['#1F6E97','#285C84','#0E3252'];
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="b" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${b[0]}"/><stop offset="55%" stop-color="${b[1]}"/><stop offset="100%" stop-color="${b[2]}"/></linearGradient><linearGradient id="g" x1="15%" y1="15%" x2="85%" y2="85%"><stop offset="0%" stop-color="${i[0]}"/><stop offset="52%" stop-color="${i[1]}"/><stop offset="100%" stop-color="${i[2]}"/></linearGradient></defs><rect width="36" height="36" fill="url(#b)"/><path d="M18 5.5 C18.35 13.6 22.4 17.65 30.5 18 C22.4 18.35 18.35 22.4 18 30.5 C17.65 22.4 13.6 18.35 5.5 18 C13.6 17.65 17.65 13.6 18 5.5 Z" fill="url(#g)"/></svg>`;
+    const uri = `data:image/svg+xml,${encodeURIComponent(svg)}`;
+    return raw ? uri : `url("${uri}")`;
+  }
+
+  function assetUrl(ref) {
+    if (!ref) return '';
+    if (ref.startsWith('data:')) return ref;
+    return `/assets/${encodeURIComponent(ref)}`;
+  }
+
+  function activePreset() {
+    const id = state.config?.preset || 'kazama-iroha';
+    return state.presets.find(p => p.id === id) || state.presets[0];
+  }
+
+  function getCatalog() {
+    const assets = Array.isArray(state.assets) ? state.assets : [];
+    const base = (Array.isArray(state.avatarCatalog) && state.avatarCatalog.length)
+      ? [...state.avatarCatalog]
+      : FALLBACK_MASCOTS.filter(m => m.mode === 'svg_star' || assets.includes(m.image));
+    const knownImgs = new Set(base.map(m => m.image).filter(Boolean));
+    for (const name of assets) {
+      if (name.startsWith('agent_avatar_') && !knownImgs.has(name)) {
+        base.push({
+          id: 'custom-' + name,
+          name: name.replace(/^agent_avatar_/, '').replace(/\.[^.]+$/, '').replace(/_/g, ' '),
+          subtitle: 'Ảnh avatar bạn đã tải lên',
+          mode: 'image',
+          image: name,
+          style: 'clean',
+          size: 44,
+          offset: 4,
+          radius: 16,
+          borderWidth: 0,
+          shadow: false,
+          badge: 'Custom',
+          aspectRatio: (state.assetAspects && state.assetAspects[name]) || 1.0,
+        });
+      }
+    }
+    return base;
+  }
+
+  function getAspectRatio(ref) {
+    if (!ref) return 1.0;
+    if (state.assetAspects && state.assetAspects[ref]) {
+      return state.assetAspects[ref];
+    }
+    const found = getCatalog().find(m => m.image === ref && m.aspectRatio);
+    if (found) return found.aspectRatio;
+    if (aspectCache[ref]) return aspectCache[ref];
+    const probe = new Image();
+    probe.onload = () => {
+      if (probe.naturalHeight > 0) {
+        aspectCache[ref] = Math.max(1.0, Math.min(2.6, probe.naturalWidth / probe.naturalHeight));
+        updatePreview();
+      }
+    };
+    probe.src = assetUrl(ref);
+    return 1.83;
+  }
+
+  function applyMascotItem(item) {
+    if (!item || !state.config) return;
+    const aa = state.config.agentAvatar;
+    aa.enabled = true;
+    aa.mode = item.mode || 'image';
+    aa.image = item.image || '';
+    aa.style = item.style || 'clean';
+    aa.size = Number(item.size ?? 44);
+    aa.offset = Number(item.offset ?? 4);
+    aa.radius = Number(item.radius ?? 0);
+    aa.borderWidth = Number(item.borderWidth ?? 0);
+    aa.shadow = !!item.shadow;
+  }
+
+  function renderStatus() {
+    const st = state.status || {};
+    const pill = $('loaderStatus');
+    const banner = $('loaderBanner');
+    if (st.patched && !st.loader_up_to_date) {
+      pill.className = 'status-pill';
+      pill.innerHTML = '<span class="dot"></span>Loader cần cập nhật — chạy lại Install-Loader.bat';
+      banner.innerHTML = '<b>Loader cũ chưa hỗ trợ WebContentsView của Antigravity 2.40.0:</b> Hãy đóng Antigravity rồi chạy lại <b>Install-Loader.bat</b> trong thư mục tool để cập nhật loader mới (1 lần duy nhất).';
+      banner.style.display = 'block';
+    } else if (st.patched && st.loader_up_to_date && st.loader_active) {
+      pill.className = 'status-pill ok';
+      pill.innerHTML = `<span class="dot"></span>Đang hoạt động (${st.loader_targets} cửa sổ) • Hot-Reload`;
+      banner.style.display = 'none';
+    } else if (st.patched) {
+      pill.className = 'status-pill ok';
+      pill.innerHTML = `<span class="dot"></span>Đã cài Loader (${st.app_version || '2.x'}) • Mở lại Antigravity nếu chưa thấy`;
+      banner.style.display = 'none';
+    } else if (st.app_found) {
+      pill.className = 'status-pill';
+      pill.innerHTML = '<span class="dot"></span>Chưa cài Loader vào app.asar';
+      banner.innerHTML = '<b>Chưa cài Loader vào Antigravity:</b> File <code>theme.css</code> vẫn đc xuất ra sẵn, nhưng để Antigravity nhận theme hãy đóng Antigravity rồi chạy <b>Install-Loader.bat</b> trong thư mục tool.';
+      banner.style.display = 'block';
+    } else {
+      pill.className = 'status-pill';
+      pill.innerHTML = '<span class="dot"></span>Chế độ xuất CSS độc lập';
+      banner.style.display = 'none';
+    }
+  }
+
+  function renderCharacterBundles() {
+    const grid = $('bundlesGrid');
+    if (!grid || !state.config) return;
+    const bundles = (Array.isArray(state.characterBundles) && state.characterBundles.length)
+      ? state.characterBundles
+      : FALLBACK_BUNDLES;
+    const catalog = getCatalog();
+    const aa = state.config.agentAvatar || {};
+    const wp = state.config.wallpaper || {};
+    const curPreset = state.config.preset;
+
+    grid.innerHTML = bundles.map(b => {
+      const m = catalog.find(x => x.id === b.avatarId);
+      const wpMatch = !b.wallpaper || (wp.enabled && wp.image === b.wallpaper);
+      const isMatch = curPreset === b.preset && wpMatch && (!m || (aa.mode === m.mode && aa.image === m.image));
+      const thumbImg = m && m.image ? `url("${assetUrl(m.image)}")` : starSvgUri(activePreset()?.agentStarStops);
+      const swHtml = (b.swatches || []).map(col => `<i style="background:${col}"></i>`).join('');
+      return `<button type="button" class="bundle-card ${isMatch ? 'active' : ''}" data-bundle="${b.id}">
+        <div class="bundle-thumb" style="background-image:${thumbImg}"></div>
+        <div class="bundle-meta">
+          <div class="bundle-top">
+            <b>${b.name}</b>
+            <div class="swatches">${swHtml}</div>
+          </div>
+          <div class="bundle-sub">${b.subtitle}</div>
+        </div>
+      </button>`;
+    }).join('');
+
+    grid.querySelectorAll('.bundle-card').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const b = bundles.find(x => x.id === btn.dataset.bundle);
+        if (!b) return;
+        state.config.preset = b.preset;
+        state.config.colors = { primary: '', accent: '', userBubbleStart: '', userBubbleEnd: '', surfaceBase: '', sidebarBase: '' };
+        const mascot = catalog.find(x => x.id === b.avatarId);
+        if (mascot) applyMascotItem(mascot);
+        const assets = Array.isArray(state.assets) ? state.assets : [];
+        if (b.wallpaper && (!assets.length || assets.includes(b.wallpaper))) {
+          state.config.wallpaper.image = b.wallpaper;
+          state.config.wallpaper.enabled = true;
+        }
+        renderCharacterBundles();
+        renderPresets();
+        renderMascotGallery();
+        renderWallpaperGallery();
+        syncInputs();
+        updatePreview();
+        scheduleSave();
+        showToast(`Đã chọn combo ${b.name}!`);
+      });
+    });
+  }
+
+  function renderPresets() {
+    const grid = $('presetsGrid');
+    const cur = state.config.preset;
+    grid.innerHTML = state.presets.map(p => {
+      const d = p.dark;
+      const tagBadge = p.tag ? `<span class="badge">${p.tag}</span>` : '';
+      return `<button type="button" class="preset-card ${p.id === cur ? 'active' : ''}" data-preset="${p.id}">
+        <div class="preset-top">
+          <div class="swatches">
+            <i style="background:${d.chromeBg}"></i>
+            <i style="background:${d.primary}"></i>
+            <i style="background:${d.accent}"></i>
+            <i style="background:${d.userBubbleStart}"></i>
+          </div>
+          ${tagBadge}
+        </div>
+        <b style="font-size:12px;">${p.name}</b>
+        <span style="font-size:10.5px;color:var(--dim);line-height:1.3;">${p.description}</span>
+      </button>`;
+    }).join('');
+    grid.querySelectorAll('.preset-card').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.config.preset = btn.dataset.preset;
+        // reset explicit hex overrides so chosen preset applies cleanly
+        state.config.colors = { primary: '', accent: '', userBubbleStart: '', userBubbleEnd: '', surfaceBase: '', sidebarBase: '' };
+        renderCharacterBundles();
+        renderPresets();
+        syncInputs();
+        updatePreview();
+        scheduleSave();
+      });
+    });
+  }
+
+  function renderMascotGallery() {
+    const grid = $('mascotGrid');
+    if (!grid || !state.config) return;
+    const catalog = getCatalog();
+    const aa = state.config.agentAvatar || {};
+    const p = activePreset();
+
+    grid.innerHTML = catalog.map(item => {
+      const isSelected = aa.enabled && aa.mode === item.mode && (item.mode === 'svg_star' || aa.image === item.image);
+      const imgSrc = item.mode === 'image' && item.image
+        ? assetUrl(item.image)
+        : starSvgUri(p?.agentStarStops, true);
+      const isTopper = item.style === 'topper';
+      return `<button type="button" class="mascot-card ${isSelected ? 'active' : ''}" data-mascot="${item.id}">
+        <div class="mascot-stage ${isTopper ? 'is-topper' : ''}">
+          <img src="${imgSrc}" alt="${item.name}">
+        </div>
+        <div class="mascot-head">
+          <b>${item.name}</b>
+          <span class="badge">${item.badge || item.style}</span>
+        </div>
+        <span class="mascot-sub">${item.subtitle}</span>
+      </button>`;
+    }).join('');
+
+    grid.querySelectorAll('.mascot-card').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = catalog.find(x => x.id === btn.dataset.mascot);
+        if (!item) return;
+        applyMascotItem(item);
+        renderCharacterBundles();
+        renderMascotGallery();
+        syncInputs();
+        updatePreview();
+        scheduleSave();
+        showToast(`Đã đổi mascot Agent sang ${item.name}!`);
+      });
+    });
+  }
+
+  function renderWallpaperGallery() {
+    const wrap = $('wpGalleryCard');
+    const grid = $('wpGallery');
+    if (!wrap || !grid || !state.config) return;
+    const wps = (state.assets || []).filter(name => name.startsWith('wallpaper_'));
+    if (!wps.length) {
+      wrap.style.display = 'none';
+      return;
+    }
+    wrap.style.display = 'flex';
+    const cur = state.config.wallpaper?.image || '';
+    grid.innerHTML = wps.map(name => {
+      const label = name.replace(/^wallpaper_/, '').replace(/\.[^.]+$/, '');
+      const active = state.config.wallpaper?.enabled && cur === name;
+      return `<button type="button" class="wp-chip ${active ? 'active' : ''}" data-wp="${name}" title="${name}">
+        <img src="${assetUrl(name)}" alt="${label}">
+        <span>${label}</span>
+      </button>`;
+    }).join('');
+    grid.querySelectorAll('.wp-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.config.wallpaper.image = btn.dataset.wp;
+        state.config.wallpaper.enabled = true;
+        renderWallpaperGallery();
+        syncInputs();
+        updatePreview();
+        scheduleSave();
+      });
+    });
+  }
+
+  function syncInputs() {
+    const c = state.config;
+    const p = activePreset();
+    const d = p ? p.dark : {};
+
+    // sync studio accent variables with active preset or overrides
+    document.documentElement.style.setProperty('--pri', c.colors.primary || d.primary || '#e8c684');
+    document.documentElement.style.setProperty('--acc', c.colors.accent || d.accent || '#72b3a6');
+
+    $('wpEnabled').checked = !!c.wallpaper.enabled;
+    $('wpPosition').value = c.wallpaper.position || 'center center';
+    $('wpSize').value = c.wallpaper.size || 'cover';
+    $('wpBlur').value = c.wallpaper.blur || 0;
+    $('wpOpacity').value = c.wallpaper.opacity ?? 1;
+    $('wpDarkOverlay').value = c.wallpaper.darkOverlay ?? 0.42;
+    $('wpLightOverlay').value = c.wallpaper.lightOverlay ?? 0.58;
+
+    $('valWpBlur').textContent = `${$('wpBlur').value}px`;
+    $('valWpOpacity').textContent = `${Math.round($('wpOpacity').value * 100)}%`;
+    $('valWpDarkOverlay').textContent = `${Math.round($('wpDarkOverlay').value * 100)}%`;
+    $('valWpLightOverlay').textContent = `${Math.round($('wpLightOverlay').value * 100)}%`;
+
+    $('thumbWallpaper').style.backgroundImage = c.wallpaper.image ? `url("${assetUrl(c.wallpaper.image)}")` : '';
+    $('thumbWallpaper').style.backgroundSize = 'cover';
+    $('thumbWallpaper').textContent = c.wallpaper.image ? '' : '🖼️';
+    $('nameWallpaper').textContent = c.wallpaper.image || 'Chưa chọn ảnh nền';
+
+    $('surfPanelOpacity').value = c.surfaces.panelOpacity ?? 0.54;
+    $('surfSidebarOpacity').value = c.surfaces.sidebarOpacity ?? 0.62;
+    $('surfBubbleOpacity').value = c.surfaces.bubbleOpacity ?? 0.66;
+    $('surfAgentCardOpacity').value = c.surfaces.agentCardOpacity ?? 0.62;
+    $('surfPanelBlur').value = c.surfaces.panelBlur ?? 10;
+    $('surfRadius').value = c.surfaces.panelRadius ?? 14;
+    $('valPanelOp').textContent = `${Math.round($('surfPanelOpacity').value * 100)}%`;
+    $('valSideOp').textContent = `${Math.round($('surfSidebarOpacity').value * 100)}%`;
+    $('valBubbleOp').textContent = `${Math.round($('surfBubbleOpacity').value * 100)}%`;
+    $('valAgentCardOp').textContent = `${Math.round($('surfAgentCardOpacity').value * 100)}%`;
+    $('valPanelBlur').textContent = `${$('surfPanelBlur').value}px`;
+    $('valRadius').textContent = `${$('surfRadius').value}px`;
+
+    $('uAvEnabled').checked = !!c.userAvatar.enabled;
+    $('uAvSize').value = c.userAvatar.size ?? 36;
+    $('uAvOffset').value = c.userAvatar.offset ?? 6;
+    $('uAvRadius').value = c.userAvatar.radius ?? 24;
+    $('uAvBorder').value = c.userAvatar.borderWidth ?? 2;
+    $('uAvBorderColor').value = c.userAvatar.borderColor || '#7AA89F';
+    $('uAvStyle').value = c.userAvatar.style || 'peek';
+    $('uAvShadow').checked = c.userAvatar.shadow !== false;
+    $('valUAvSize').textContent = `${$('uAvSize').value}px`;
+    $('valUAvOffset').textContent = `${$('uAvOffset').value}px`;
+    $('valUAvRadius').textContent = `${$('uAvRadius').value}%`;
+    $('valUAvBorder').textContent = `${$('uAvBorder').value}px`;
+    $('thumbUserAv').style.backgroundImage = c.userAvatar.image ? `url("${assetUrl(c.userAvatar.image)}")` : '';
+    $('thumbUserAv').textContent = c.userAvatar.image ? '' : '👤';
+    $('nameUserAv').textContent = c.userAvatar.image || 'Chưa chọn avatar User';
+    if ($('userAvDetails')) {
+      $('userAvDetails').open = !!c.userAvatar.enabled;
+    }
+
+    $('aAvEnabled').checked = !!c.agentAvatar.enabled;
+    $('aAvMode').value = c.agentAvatar.mode || 'svg_star';
+    $('aAvSize').value = c.agentAvatar.size ?? 52;
+    $('aAvOffset').value = c.agentAvatar.offset ?? 0;
+    $('aAvRadius').value = c.agentAvatar.radius ?? 0;
+    $('aAvBorder').value = c.agentAvatar.borderWidth ?? 0;
+    $('aAvBorderColor').value = c.agentAvatar.borderColor || '#E6C384';
+    $('aAvStyle').value = c.agentAvatar.style || 'topper';
+    $('aAvShadow').checked = c.agentAvatar.shadow !== false;
+    $('valAAvSize').textContent = `${$('aAvSize').value}px`;
+    $('valAAvOffset').textContent = `${$('aAvOffset').value}px`;
+    $('valAAvRadius').textContent = `${$('aAvRadius').value}%`;
+    $('valAAvBorder').textContent = `${$('aAvBorder').value}px`;
+
+    const isTopper = (c.agentAvatar.style || 'clean') === 'topper';
+    ['aAvRowRadius', 'aAvRowBorder', 'aAvRowShadow'].forEach(id => {
+      const el = $(id);
+      if (el) el.style.display = isTopper ? 'none' : 'flex';
+    });
+
+    const aUri = (c.agentAvatar.mode === 'image' && c.agentAvatar.image) ? `url("${assetUrl(c.agentAvatar.image)}")` : starSvgUri(p?.agentStarStops);
+    $('thumbAgentAv').style.backgroundImage = aUri;
+    $('thumbAgentAv').textContent = '';
+    $('nameAgentAv').textContent = (c.agentAvatar.mode === 'image' && c.agentAvatar.image) ? c.agentAvatar.image : 'Đang dùng Ngôi sao SVG';
+
+    $('colPrimary').value = c.colors.primary || d.primary || '#E8C684';
+    $('colAccent').value = c.colors.accent || d.accent || '#72B3A6';
+    $('colBubbleStart').value = c.colors.userBubbleStart || d.userBubbleStart || '#1B364A';
+    $('colBubbleEnd').value = c.colors.userBubbleEnd || d.userBubbleEnd || '#132333';
+    $('colSurface').value = c.colors.surfaceBase || d.surfaceBase || '#111720';
+    $('colSidebar').value = c.colors.sidebarBase || d.sidebarBase || '#0E131B';
+    $('customCss').value = c.customCss || '';
+  }
+
+  function updatePreview() {
+    const c = state.config;
+    const p = activePreset();
+    if (!p) return;
+    const isDark = pvMode === 'dark';
+    const d = { ...p.dark };
+    for (const k of ['primary','accent','userBubbleStart','userBubbleEnd','surfaceBase','sidebarBase']) {
+      if (c.colors[k]) d[k] = c.colors[k];
+    }
+    const l = p.light;
+
+    const stage = $('pvStage');
+    stage.style.backgroundColor = isDark ? d.chromeBg : l.chromeBg;
+    stage.style.color = isDark ? d.text : l.text;
+
+    const wpEl = $('pvWp');
+    const scrimEl = $('pvScrim');
+    if (c.wallpaper.enabled && c.wallpaper.image) {
+      wpEl.style.backgroundImage = `url("${assetUrl(c.wallpaper.image)}")`;
+      wpEl.style.backgroundPosition = c.wallpaper.position || 'center center';
+      wpEl.style.backgroundSize = c.wallpaper.size || 'cover';
+      wpEl.style.opacity = String(c.wallpaper.opacity ?? 1);
+      const blur = Number(c.wallpaper.blur || 0);
+      wpEl.style.filter = blur > 0 ? `blur(${blur}px)` : 'none';
+      wpEl.style.transform = blur > 0 ? 'scale(1.05)' : 'none';
+
+      if (isDark) {
+        const sc = Number(c.wallpaper.darkOverlay ?? 0.42);
+        const rgb = hexToRgb(d.chromeBg);
+        scrimEl.style.background = `linear-gradient(115deg, rgba(${rgb},${Math.min(0.95, sc + 0.08)}) 0%, rgba(${rgb},${sc}) 60%, rgba(${rgb},${Math.max(0, sc - 0.14)}) 100%)`;
+      } else {
+        const sc = Number(c.wallpaper.lightOverlay ?? 0.58);
+        const rgb = hexToRgb(l.chromeBg);
+        scrimEl.style.background = `linear-gradient(180deg, rgba(${rgb},${Math.max(0, sc - 0.10)}) 0%, rgba(${rgb},${sc}) 100%)`;
+      }
+    } else {
+      wpEl.style.backgroundImage = 'none';
+      scrimEl.style.background = 'none';
+    }
+
+    const r = Number(c.surfaces.panelRadius ?? 14);
+    const pOp = Number(c.surfaces.panelOpacity ?? 0.54);
+    const sOp = Number(c.surfaces.sidebarOpacity ?? 0.62);
+    const bOp = Number(c.surfaces.bubbleOpacity ?? 0.66);
+    const aOp = Number(c.surfaces.agentCardOpacity ?? 0.62);
+    const pBlur = Number(c.surfaces.panelBlur ?? 10);
+    const glassBlur = pBlur > 0 ? `blur(${pBlur}px)` : 'none';
+
+    const sb = $('pvSidebar');
+    sb.style.backgroundColor = `rgba(${hexToRgb(isDark ? d.sidebarBase : l.sidebarBase)}, ${sOp})`;
+    sb.style.backdropFilter = glassBlur;
+
+    const main = $('pvMain');
+    main.style.backgroundColor = `rgba(${hexToRgb(isDark ? d.surfaceBase : l.surfaceBase)}, ${pOp})`;
+    main.style.borderRadius = `${r}px`;
+    main.style.border = `1px solid rgba(${hexToRgb(isDark ? d.borderTint : l.primary)}, 0.18)`;
+    main.style.backdropFilter = glassBlur;
+
+    const ub = $('pvUserBubble');
+    ub.style.borderRadius = `${Math.max(10, r)}px`;
+    ub.style.backdropFilter = glassBlur;
+    if (isDark) {
+      ub.style.background = `linear-gradient(135deg, rgba(${hexToRgb(d.userBubbleStart)}, ${bOp}), rgba(${hexToRgb(d.userBubbleEnd)}, ${Math.max(0.15, bOp - 0.06)}))`;
+      ub.style.border = `1px solid rgba(${hexToRgb(d.accent)}, 0.30)`;
+    } else {
+      ub.style.background = `rgba(${hexToRgb(l.userBubbleBg)}, ${bOp})`;
+      ub.style.border = `1px solid rgba(${hexToRgb(l.primary)}, 0.24)`;
+    }
+
+    const ac = $('pvAgentCard');
+    ac.style.borderRadius = `${Math.max(8, r - 2)}px`;
+    ac.style.backgroundColor = `rgba(${hexToRgb(isDark ? d.agentCardBg : l.agentCardBg)}, ${isDark ? aOp : Math.min(0.96, aOp + 0.16)})`;
+    ac.style.border = `1px solid rgba(${hexToRgb(isDark ? d.borderTint : l.primary)}, 0.18)`;
+    ac.style.backdropFilter = glassBlur;
+
+    const comp = $('pvComposer');
+    comp.style.borderRadius = `${Math.max(10, r)}px`;
+    comp.style.backgroundColor = `rgba(${hexToRgb(isDark ? d.surfaceBase : l.surfaceBase)}, ${Math.min(0.94, pOp + 0.18)})`;
+    comp.style.border = `1px solid rgba(${hexToRgb(isDark ? d.primary : l.primary)}, 0.28)`;
+    comp.style.backdropFilter = glassBlur;
+    $('pvSend').style.background = isDark ? d.primary : l.primary;
+    $('pvSend').style.color = isDark ? '#0e121a' : '#fff';
+
+    // user avatar preview
+    const uAvEl = $('pvUserAv');
+    const ua = c.userAvatar;
+    if (ua.enabled && ua.image) {
+      uAvEl.style.display = 'block';
+      const sz = Number(ua.size || 36);
+      const off = Number(ua.offset ?? 6);
+      $('pvUserFrame').style.marginTop = `${Math.max(24, sz + off + 8)}px`;
+      uAvEl.style.width = `${sz}px`;
+      uAvEl.style.height = `${sz}px`;
+      uAvEl.style.top = `${-(sz + off)}px`;
+      uAvEl.style.right = '2px';
+      uAvEl.style.zIndex = off >= 0 ? '2' : '0';
+      uAvEl.style.borderRadius = `${ua.radius ?? 24}%`;
+      uAvEl.style.transform = ua.style === 'peek' ? 'rotate(8deg)' : 'none';
+      uAvEl.style.border = ua.borderWidth > 0 ? `${ua.borderWidth}px solid ${ua.borderColor || '#7AA89F'}` : 'none';
+      uAvEl.style.boxShadow = ua.shadow !== false ? '0 3px 10px rgba(0,0,0,0.32)' : 'none';
+      uAvEl.style.backgroundImage = `url("${assetUrl(ua.image)}")`;
+    } else {
+      uAvEl.style.display = 'none';
+      $('pvUserFrame').style.marginTop = '8px';
+    }
+
+    // agent avatar preview with real aspect ratio
+    const aAvEl = $('pvAgentAv');
+    const aa = c.agentAvatar;
+    if (aa.enabled) {
+      aAvEl.style.display = 'block';
+      const sz = Number(aa.size || 36);
+      const off = Number(aa.offset ?? 0);
+      if (aa.style === 'topper') {
+        const h = sz;
+        const ratio = (aa.mode === 'image' && aa.image) ? getAspectRatio(aa.image) : 1.0;
+        const w = Math.round(h * ratio);
+        $('pvAgentWrap').style.marginTop = `${Math.max(24, h + Math.max(0, off) + 6)}px`;
+        aAvEl.style.width = `${w}px`;
+        aAvEl.style.height = `${h}px`;
+        aAvEl.style.top = `${-(h - 1 + off)}px`;
+        aAvEl.style.left = '10px';
+        aAvEl.style.zIndex = '2';
+        aAvEl.style.borderRadius = '0';
+        aAvEl.style.transform = 'none';
+        aAvEl.style.border = 'none';
+        aAvEl.style.boxShadow = 'none';
+        aAvEl.style.backgroundSize = '100% 100%';
+        aAvEl.style.backgroundPosition = 'center bottom';
+        ac.style.borderTopLeftRadius = '6px';
+      } else {
+        $('pvAgentWrap').style.marginTop = `${Math.max(24, sz + off + 8)}px`;
+        aAvEl.style.width = `${sz}px`;
+        aAvEl.style.height = `${sz}px`;
+        aAvEl.style.top = `${-(sz + off)}px`;
+        aAvEl.style.left = '2px';
+        aAvEl.style.zIndex = off >= 0 ? '2' : '0';
+        aAvEl.style.borderRadius = `${aa.radius ?? 24}%`;
+        aAvEl.style.transform = aa.style === 'peek' ? 'rotate(-8deg)' : 'none';
+        aAvEl.style.border = aa.borderWidth > 0 ? `${aa.borderWidth}px solid ${aa.borderColor || '#E6C384'}` : 'none';
+        aAvEl.style.boxShadow = aa.shadow !== false ? '0 4px 12px rgba(0,0,0,0.34)' : 'none';
+        aAvEl.style.backgroundSize = (aa.mode === 'svg_star') ? '100% 100%' : 'cover';
+        aAvEl.style.backgroundPosition = 'center';
+        ac.style.borderTopLeftRadius = '';
+      }
+      aAvEl.style.filter = 'none';
+      aAvEl.style.backgroundImage = (aa.mode === 'image' && aa.image)
+        ? `url("${assetUrl(aa.image)}")`
+        : starSvgUri(p.agentStarStops);
+    } else {
+      aAvEl.style.display = 'none';
+      $('pvAgentWrap').style.marginTop = '8px';
+      ac.style.borderTopLeftRadius = '';
+    }
+  }
+
+  async function api(url, method = 'GET', body = null) {
+    const opts = { method, headers: {} };
+    if (body !== null) {
+      opts.headers['Content-Type'] = 'application/json';
+      opts.body = JSON.stringify(body);
+    }
+    const res = await fetch(url, opts);
+    const data = await res.json();
+    if (!res.ok || data.ok === false) {
+      throw new Error(data.error || `HTTP ${res.status}`);
+    }
+    return data;
+  }
+
+  async function applyNow(silent = false) {
+    try {
+      const res = await api('/api/config', 'POST', state.config);
+      state.config = res.config;
+      state.status = res.status;
+      renderStatus();
+      if (!silent) {
+        showToast(res.deploy?.deployed ? 'Đã áp dụng & hot-reload vào Antigravity!' : 'Đã xuất dist/theme.css thành công!');
+      }
+    } catch (err) {
+      showToast('Lỗi: ' + err.message, true);
+    }
+  }
+
+  function scheduleSave() {
+    if (!$('autoApply').checked) return;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => applyNow(true), 220);
+  }
+
+  function fmtBytes(bytes) {
+    if (bytes >= 1048576) return (bytes / 1048576).toFixed(1) + ' MB';
+    if (bytes >= 1024) return Math.round(bytes / 1024) + ' KB';
+    return bytes + ' B';
+  }
+
+  async function optimizeImageFile(file, kind) {
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    if (!$('optWebp').checked || ext === 'gif' || ext === 'svg') {
+      return null;
+    }
+    try {
+      const bitmap = await createImageBitmap(file);
+      const maxW = kind === 'wallpaper' ? 2560 : 384;
+      const maxH = kind === 'wallpaper' ? 1440 : 384;
+      const scale = Math.min(1, maxW / bitmap.width, maxH / bitmap.height);
+      const w = Math.max(1, Math.round(bitmap.width * scale));
+      const h = Math.max(1, Math.round(bitmap.height * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(bitmap, 0, 0, w, h);
+      bitmap.close();
+      const quality = kind === 'wallpaper' ? 0.90 : 0.92;
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', quality));
+      if (!blob || blob.size >= file.size) return null;
+      const dataUrl = await new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.onerror = () => reject(new Error('read failed'));
+        r.readAsDataURL(blob);
+      });
+      const base = file.name.replace(/\.[^.]+$/, '') || 'image';
+      return { filename: `${base}.webp`, dataUrl, savedText: `${fmtBytes(file.size)} → ${fmtBytes(blob.size)} WebP` };
+    } catch (_err) {
+      return null;
+    }
+  }
+
+  function bindDropzone(dzId, inputId, kind) {
+    const dz = $(dzId);
+    const inp = $(inputId);
+    const handleFile = async (file) => {
+      if (!file) return;
+      try {
+        const opt = await optimizeImageFile(file, kind);
+        let filename = file.name;
+        let dataUrl = opt ? opt.dataUrl : null;
+        if (opt) filename = opt.filename;
+        if (!dataUrl) {
+          dataUrl = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = () => reject(new Error('Không đọc được file ảnh'));
+            reader.readAsDataURL(file);
+          });
+        }
+        const res = await api('/api/upload', 'POST', { filename, kind, dataUrl });
+        state.config = res.config;
+        state.status = res.status;
+        if (Array.isArray(res.assets)) state.assets = res.assets;
+        renderCharacterBundles();
+        renderMascotGallery();
+        renderWallpaperGallery();
+        syncInputs();
+        updatePreview();
+        renderStatus();
+        showToast(opt ? `Đã tối ưu ${file.name} (${opt.savedText})!` : `Đã tải lên ${file.name}!`);
+      } catch (err) {
+        showToast('Upload lỗi: ' + err.message, true);
+      }
+    };
+    dz.addEventListener('click', (e) => { if (e.target.tagName !== 'BUTTON') inp.click(); });
+    inp.addEventListener('change', () => { handleFile(inp.files[0]); inp.value = ''; });
+    dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('dragover'); });
+    dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+    dz.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dz.classList.remove('dragover');
+      handleFile(e.dataTransfer.files[0]);
+    });
+  }
+
+  function bindControls() {
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        $('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    $('pvDarkBtn').addEventListener('click', () => { pvMode = 'dark'; $('pvDarkBtn').classList.add('active'); $('pvLightBtn').classList.remove('active'); updatePreview(); });
+    $('pvLightBtn').addEventListener('click', () => { pvMode = 'light'; $('pvLightBtn').classList.add('active'); $('pvDarkBtn').classList.remove('active'); updatePreview(); });
+
+    bindDropzone('dzWallpaper', 'fileWallpaper', 'wallpaper');
+    bindDropzone('dzUserAv', 'fileUserAv', 'user_avatar');
+    bindDropzone('dzAgentAv', 'fileAgentAv', 'agent_avatar');
+
+    const clearHandler = (btnId, kind) => {
+      $(btnId).addEventListener('click', async (e) => {
+        e.stopPropagation();
+        try {
+          const res = await api('/api/clear-image', 'POST', { kind });
+          state.config = res.config;
+          state.status = res.status;
+          renderCharacterBundles();
+          renderMascotGallery();
+          renderWallpaperGallery();
+          syncInputs();
+          updatePreview();
+          renderStatus();
+          showToast('Đã gỡ ảnh.');
+        } catch (err) {
+          showToast(err.message, true);
+        }
+      });
+    };
+    clearHandler('clearWallpaper', 'wallpaper');
+    clearHandler('clearUserAv', 'user_avatar');
+    clearHandler('clearAgentAv', 'agent_avatar');
+
+    const bind = (id, getter, parse = (v) => v, onUpdate = null) => {
+      $(id).addEventListener('input', () => {
+        getter(parse($(id).value, $(id).checked));
+        if (onUpdate) onUpdate();
+        syncInputs();
+        updatePreview();
+        scheduleSave();
+      });
+    };
+    const bindChk = (id, setter, onUpdate = null) => {
+      $(id).addEventListener('change', () => {
+        setter($(id).checked);
+        if (onUpdate) onUpdate();
+        syncInputs();
+        updatePreview();
+        scheduleSave();
+      });
+    };
+
+    bindChk('wpEnabled', v => state.config.wallpaper.enabled = v, renderWallpaperGallery);
+    bind('wpPosition', v => state.config.wallpaper.position = v);
+    bind('wpSize', v => state.config.wallpaper.size = v);
+    bind('wpBlur', v => state.config.wallpaper.blur = Number(v));
+    bind('wpOpacity', v => state.config.wallpaper.opacity = Number(v));
+    bind('wpDarkOverlay', v => state.config.wallpaper.darkOverlay = Number(v));
+    bind('wpLightOverlay', v => state.config.wallpaper.lightOverlay = Number(v));
+
+    bind('surfPanelOpacity', v => state.config.surfaces.panelOpacity = Number(v));
+    bind('surfSidebarOpacity', v => state.config.surfaces.sidebarOpacity = Number(v));
+    bind('surfBubbleOpacity', v => state.config.surfaces.bubbleOpacity = Number(v));
+    bind('surfAgentCardOpacity', v => state.config.surfaces.agentCardOpacity = Number(v));
+    bind('surfPanelBlur', v => state.config.surfaces.panelBlur = Number(v));
+    bind('surfRadius', v => state.config.surfaces.panelRadius = Number(v));
+
+    bindChk('uAvEnabled', v => state.config.userAvatar.enabled = v);
+    bind('uAvSize', v => state.config.userAvatar.size = Number(v));
+    bind('uAvOffset', v => state.config.userAvatar.offset = Number(v));
+    bind('uAvRadius', v => state.config.userAvatar.radius = Number(v));
+    bind('uAvBorder', v => state.config.userAvatar.borderWidth = Number(v));
+    bind('uAvBorderColor', v => state.config.userAvatar.borderColor = v);
+    bind('uAvStyle', v => state.config.userAvatar.style = v);
+    bindChk('uAvShadow', v => state.config.userAvatar.shadow = v);
+
+    bindChk('aAvEnabled', v => state.config.agentAvatar.enabled = v, () => { renderCharacterBundles(); renderMascotGallery(); });
+    bind('aAvMode', v => state.config.agentAvatar.mode = v, v => v, () => { renderCharacterBundles(); renderMascotGallery(); });
+    bind('aAvSize', v => state.config.agentAvatar.size = Number(v));
+    bind('aAvOffset', v => state.config.agentAvatar.offset = Number(v));
+    bind('aAvRadius', v => state.config.agentAvatar.radius = Number(v));
+    bind('aAvBorder', v => state.config.agentAvatar.borderWidth = Number(v));
+    bind('aAvBorderColor', v => state.config.agentAvatar.borderColor = v);
+    bind('aAvStyle', v => state.config.agentAvatar.style = v, v => v, renderMascotGallery);
+    bindChk('aAvShadow', v => state.config.agentAvatar.shadow = v);
+
+    bind('colPrimary', v => state.config.colors.primary = v);
+    bind('colAccent', v => state.config.colors.accent = v);
+    bind('colBubbleStart', v => state.config.colors.userBubbleStart = v);
+    bind('colBubbleEnd', v => state.config.colors.userBubbleEnd = v);
+    bind('colSurface', v => state.config.colors.surfaceBase = v);
+    bind('colSidebar', v => state.config.colors.sidebarBase = v);
+
+    $('customCss').addEventListener('input', () => {
+      state.config.customCss = $('customCss').value;
+      scheduleSave();
+    });
+
+    $('btnClearColors').addEventListener('click', () => {
+      state.config.colors = { primary: '', accent: '', userBubbleStart: '', userBubbleEnd: '', surfaceBase: '', sidebarBase: '' };
+      syncInputs();
+      updatePreview();
+      applyNow();
+    });
+
+    $('btnApply').addEventListener('click', () => applyNow(false));
+
+    $('btnResetParams').addEventListener('click', async () => {
+      try {
+        const res = await api('/api/reset-params', 'POST', {});
+        state.config = res.config;
+        state.status = res.status;
+        renderCharacterBundles();
+        renderPresets();
+        renderMascotGallery();
+        renderWallpaperGallery();
+        syncInputs();
+        updatePreview();
+        renderStatus();
+        showToast('Đã đặt lại thông số mặc định (giữ nguyên ảnh)!');
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    $('btnReset').addEventListener('click', async () => {
+      if (!confirm('Khôi phục toàn bộ cài đặt theme về mặc định?')) return;
+      try {
+        const res = await api('/api/reset', 'POST', {});
+        state.config = res.config;
+        state.status = res.status;
+        renderCharacterBundles();
+        renderPresets();
+        renderMascotGallery();
+        renderWallpaperGallery();
+        syncInputs();
+        updatePreview();
+        renderStatus();
+        showToast('Đã khôi phục mặc định.');
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    $('btnExport').addEventListener('click', async () => {
+      try {
+        const bundle = await api('/api/export');
+        const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `antigravity-theme-${state.config.preset}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    $('btnImport').addEventListener('click', () => $('fileImport').click());
+    $('fileImport').addEventListener('change', () => {
+      const f = $('fileImport').files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = async () => {
+        try {
+          const parsed = JSON.parse(r.result);
+          const res = await api('/api/import', 'POST', parsed);
+          state.config = res.config;
+          state.status = res.status;
+          if (Array.isArray(res.assets)) state.assets = res.assets;
+          renderCharacterBundles();
+          renderPresets();
+          renderMascotGallery();
+          renderWallpaperGallery();
+          syncInputs();
+          updatePreview();
+          renderStatus();
+          showToast('Đã import gói theme!');
+        } catch (err) {
+          showToast('Import lỗi: ' + err.message, true);
+        }
+      };
+      r.readAsText(f);
+      $('fileImport').value = '';
+    });
+  }
+
+  async function init() {
+    bindControls();
+    try {
+      state = await api('/api/state');
+      renderStatus();
+      renderCharacterBundles();
+      renderPresets();
+      renderMascotGallery();
+      renderWallpaperGallery();
+      syncInputs();
+      updatePreview();
+    } catch (err) {
+      showToast('Không kết nối được server: ' + err.message, true);
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
